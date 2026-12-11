@@ -1,0 +1,319 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IGNITE research hub</title>
+<meta name="claude:search" content="An informational, interactive website for IGNITE, a national All of Us research support hub. Visitors follow a transit-style line of programs, click stations for details, filter supported projects and publications, and see pre- and post-training survey results as a dumbbell chart. Deep green and white with lime and coral accents, like a transit system map.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="IGNITE: All of Us research support, training, and collaboration at the CUNY School of Medicine.">
+<style>
+/* VOICE work-facing public site, confident and orderly
+   IDEA a transit system map: IGNITE's programs are stations on one line a researcher rides from first look to publication
+   PICTURE the full-width program line, clickable stations, details panel beneath
+   COLOUR deep green ground, white, lime-white, coral accent for what is next
+   TYPE Aptos/Calibri/Arial bold display + same family text
+   LAYOUT laptop: nav, title left with figures right, line full width below; phone: stacked, line turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#0f1f1b,#e8f0ec);--mute:light-dark(#4d615b,#9fb3ac);--rule:light-dark(#d6e0dc,#26352f);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--panel:light-dark(#f3f7f5,#15221e);--chip:light-dark(#e6efeb,#1d2c27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Aptos,Calibri,Arial,Helvetica,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--green);color:#fff;padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--green);z-index:6}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.brand span{font-weight:400;opacity:.8;font-size:15px;margin-left:8px}
+nav a{text-decoration:none;font-size:15px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.14);outline:none}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+.hero{background:var(--green);color:#fff;padding-bottom:0}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;font-weight:800}
+.lede{font-size:18px;max-width:62ch;margin:0;color:var(--lime)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.3)}
+.stat{padding:14px 0 14px;border-bottom:1px solid rgba(255,255,255,.3)}
+.stat:nth-child(odd){padding-right:16px}
+.stat b{display:block;font-size:clamp(30px,4vw,42px);line-height:1;letter-spacing:-.02em}
+.stat span{font-size:14px;color:var(--lime)}
+.line{position:relative;margin-top:40px;padding:28px 0 36px}
+.track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.track::before{content:"";position:absolute;left:7%;right:7%;top:21px;height:8px;border-radius:4px;background:var(--lime)}
+.track::after{content:"";position:absolute;left:78.5%;right:7%;top:21px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--coral) 0 14px,transparent 14px 22px)}
+.stn{position:relative;z-index:1;background:none;border:0;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 4px}
+.stn i{width:50px;height:50px;border-radius:50%;background:var(--green);border:7px solid var(--lime);display:block;transition:transform .15s}
+.stn.next i{border-color:var(--coral)}
+.stn b{font-size:15px;line-height:1.2}
+.stn span{display:flex;flex-direction:column;gap:2px}
+.stn small{font-size:13px;color:var(--lime)}
+.stn:hover i,.stn:focus-visible i{transform:scale(1.12)}
+.stn:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:8px}
+.stn[aria-pressed=true] i{background:#fff}
+.detail{background:var(--panel);color:var(--ink);border-radius:12px;padding:20px 24px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.detail h3{margin:0 0 4px;font-size:22px;line-height:1.15}
+.detail .when{color:var(--mute);font-size:14px}
+.detail ul{margin:0;padding-left:18px}
+.detail li{margin:4px 0}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--mute);max-width:70ch;margin:0 0 24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
+.chart{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.bar{position:relative;height:22px}
+.bar .base{position:absolute;inset:10px 0 auto;height:2px;background:var(--rule)}
+.bar .seg{position:absolute;top:8px;height:6px;background:var(--green);border-radius:3px;opacity:.55}
+.bar .pre,.bar .post{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%)}
+.bar .pre{background:var(--bg);border:3px solid var(--mute)}
+.bar .post{background:var(--green);border:3px solid var(--green)}
+:root[data-theme=dark] .bar .post,:root[data-theme=dark] .bar .seg{background:#7fd1a8;border-color:#7fd1a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar .post,:root:not([data-theme=light]) .bar .seg{background:#7fd1a8;border-color:#7fd1a8}}
+.gain{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .l1::before{border:3px solid var(--mute)}.legend .l2::before{background:var(--green)}
+.facts{display:grid;gap:0;border-top:2px solid var(--ink)}
+.facts div{padding:14px 0;border-bottom:1px solid var(--rule)}
+.facts b{font-size:28px;letter-spacing:-.02em;display:block;line-height:1.1}
+.facts span{color:var(--mute);font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filters button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card h3{margin:0;font-size:18px;line-height:1.25}
+.card p{margin:0;font-size:15px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tags span{font-size:13px;background:var(--chip);border-radius:4px;padding:2px 8px}
+.empty{color:var(--mute)}
+.pubbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.pubbar input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:min(100%,360px)}
+ol.pubs{padding-left:22px;margin:0;display:grid;gap:12px}
+ol.pubs li{padding-left:4px}
+ol.pubs .j{font-style:italic}
+mark{background:var(--lime);color:#0f1f1b;padding:0 2px}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.person{border-top:4px solid var(--green);padding-top:12px}
+.person b{display:block;font-size:18px}
+.person span{color:var(--mute);font-size:15px}
+.next{background:var(--green);color:#fff}
+.next .two{align-items:center}
+.next p{color:var(--lime);font-size:17px}
+.next ul{margin:0;padding-left:20px}
+.next li{margin:6px 0}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tool{background:var(--panel);border-radius:12px;padding:18px}
+.tool h3{margin:0 0 6px;font-size:18px}
+.tool p{margin:0;color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.alt{background:var(--panel)}
+@media(max-width:900px){.hero .grid,.two{grid-template-columns:minmax(0,1fr)}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{grid-template-columns:minmax(0,1fr)}.detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.track{grid-template-columns:minmax(0,1fr);gap:14px}.track::before{left:21px;right:auto;top:20px;bottom:20px;width:8px;height:auto}.track::after{left:21px;right:auto;top:auto;bottom:20px;height:12%;width:8px;background:repeating-linear-gradient(180deg,var(--coral) 0 10px,transparent 10px 16px)}.stn{flex-direction:row;text-align:left;align-items:center}.stn i{flex:none}.stn span{display:flex;flex-direction:column}.row{grid-template-columns:minmax(0,1fr) 4em}.row .bar{grid-column:1/-1;grid-row:2}.row .gain{grid-row:1;grid-column:2}}
+@media(max-width:480px){.team{grid-template-columns:minmax(0,1fr)}nav a{padding:6px 7px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stn i{transition:none}}
+</style>
+</head><body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top">IGNITE<span>All of Us research support</span></a>
+  <nav aria-label="Sections"><a href="#programs">Programs</a><a href="#training">Training results</a><a href="#projects">Projects</a><a href="#publications">Publications</a><a href="#team">Team</a><a href="#next">Next</a></nav>
+</div></header>
+
+<main id="top">
+<section class="band hero"><div class="wrap">
+  <div class="grid">
+    <div>
+      <h1>From first look at <em style="font-style:italic;font-weight:800">All of Us</em> data to published research</h1>
+      <p class="lede">IGNITE (Interdisciplinary Guided Network for Investigation, Translation, and Evidence) is a national researcher support hub at the CUNY School of Medicine. It helps students, clinicians, nurses, faculty, and principal investigators use the NIH <em>All of Us</em> Research Program dataset, with consultation, training, and structured collaboration.</p>
+    </div>
+    <div class="stats" aria-label="IGNITE at a glance">
+      <div class="stat"><b>100+</b><span>biostatisticians trained</span></div>
+      <div class="stat"><b>300+</b><span>researchers supported</span></div>
+      <div class="stat"><b>1,500+</b><span>people reached nationally</span></div>
+      <div class="stat"><b>81</b><span>trained in the Biostats Core course</span></div>
+    </div>
+  </div>
+  <div class="line" id="programs">
+    <div class="track" id="track" role="group" aria-label="IGNITE programs, select a station for details"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band" id="training"><div class="wrap two">
+  <div>
+    <h2>After two days of training, Workbench familiarity rose on every measure</h2>
+    <p class="sub">The <em>All of Us</em> Biostats Core Training (January 26–27, 2025) taught biostatisticians to use the Researcher Workbench so they could support researchers at their own institutions. The chart shows the share of respondents who rated themselves familiar or expert, before and after.</p>
+    <div class="facts">
+      <div><b>123 → 81</b><span>applications received, attendees trained</span></div>
+      <div><b>95%</b><span>agreed the training gave them tools to do or support research (50% strongly)</span></div>
+      <div><b>#1</b><span>most requested next topic: genomic data analysis, including Hail and PLINK</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="legend"><span class="l1">Before (n = 62)</span><span class="l2">After (n = 44)</span></div>
+    <div class="chart" id="chart"></div>
+    <p class="sub" style="margin-top:14px;font-size:14px">Percent answering "familiar" or "very familiar/expert"; for the last item, "comfortable" or above. All pre–post differences p &lt; 0.001.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="projects"><div class="wrap">
+  <h2>Projects IGNITE has supported</h2>
+  <p class="sub">A selection of <em>All of Us</em> analyses built with researchers, from high school students to faculty. Filter by topic.</p>
+  <div class="filters" id="pfilters" role="group" aria-label="Filter projects by topic"></div>
+  <div class="cards" id="pcards"></div>
+</div></section>
+
+<section class="band" id="publications"><div class="wrap">
+  <h2>Publications</h2>
+  <p class="sub">Peer-reviewed work by IGNITE team members. Team members are in bold.</p>
+  <div class="pubbar"><label for="q" style="position:absolute;left:-9999px">Search publications</label><input id="q" type="search" placeholder="Search by title, author, or journal"><span id="pcount" class="sub" style="margin:0"></span></div>
+  <ol class="pubs" id="pubs"></ol>
+  <details style="margin-top:20px"><summary style="cursor:pointer;font-weight:700">Earlier work by S. Scott Jones (2019–2023)</summary><ol class="pubs" id="older" style="margin-top:12px"></ol></details>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Tools and resources</h2>
+  <p class="sub">Reusable materials built through IGNITE's work.</p>
+  <div class="tools">
+    <div class="tool"><h3><a href="https://communityhealthnyc.com">Community Health NYC</a></h3><p>Interactive maps and charts of community health and social conditions for 22 neighborhoods and 13 Community Districts in Upper Manhattan and the South and West Bronx.</p></div>
+    <div class="tool"><h3>Code library</h3><p>Reusable R and Python code for Workbench setup, demographic and social determinants of health survey coding, EHR availability, cohort tables, regression and survival models, and forest plots.</p></div>
+    <div class="tool"><h3><a href="https://github.com/sigmasigmaiota">Training notebooks on GitHub</a></h3><p>Jupyter notebooks from the R for <em>All of Us</em> bootcamp and Coffee Series demonstrations, organized one data domain per notebook.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="team"><div class="wrap">
+  <h2>Team</h2>
+  <p class="sub">Funded by NIH grant 3OT2OD038104-01S1.</p>
+  <div class="team">
+    <div class="person"><b>Elizabeth Cohn, RN, NP, PhD</b><span>Professor of Medicine; IGNITE Principal Investigator</span></div>
+    <div class="person"><b>Nakisa Pourkey, MPH</b><span>IGNITE Program Director</span></div>
+    <div class="person"><b>S. Scott Jones, MS</b><span>IGNITE Biostatistician</span></div>
+    <div class="person"><b>Renee Warden Artis</b><span>IGNITE Grant Manager</span></div>
+  </div>
+</div></section>
+
+<section class="band next" id="next"><div class="wrap two">
+  <div>
+    <h2>Next stop: genomics</h2>
+    <p>Genomic analysis was the top request from Biostats Core trainees, and genomic questions now come up in the Pairing Program. IGNITE is building genomics support into the same programs.</p>
+  </div>
+  <ul>
+    <li>Genomics module for the Biostats Core training</li>
+    <li>Mentorship for Pairing Program groups with genomic questions</li>
+    <li>GWAS templates, and Hail and PLINK guides</li>
+    <li>Short Coffee Series talks on completed genomic work, with shareable code</li>
+    <li>Cost planning for Workbench genomic jobs</li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>IGNITE · CUNY School of Medicine · Contact: npourkey@ccny.cuny.edu</span>
+  <span><em>All of Us</em> and the <em>All of Us</em> logo are service marks of the U.S. Department of Health and Human Services.</span>
+</div></footer>
+
+<script>
+{
+const stations=[
+ {n:"Coffee Series",w:"Since 2023",t:"All of Us Friday Morning Coffee Series",d:"Virtual training sessions on Researcher Workbench topics, alternating with question-and-answer sessions where attendees get live feedback from IGNITE biostatisticians.",p:["More than 300 registered attendees in the first year","Current series runs October 2026 through June 2027","Screen-shared demonstration notebooks for each session"]},
+ {n:"Consultation",w:"Ongoing",t:"One-on-one consultation",d:"Study design, data extraction, and programming support in R, Python, and SQL for researchers at every level, including help with grant applications.",p:["Students from high school through medical school","Nurses, clinicians, postdoctoral researchers, faculty, and principal investigators","Workbench onboarding and troubleshooting"]},
+ {n:"Biostats Core",w:"January 2025",t:"All of Us Biostats Core Training",d:"A two-day virtual train-the-trainer course that made biostatisticians into Workbench superusers who can support researchers at their own institutions.",p:["123 applications, 81 attendees trained","Attendees from across the U.S. and two international sites","Hands-on demonstrations and activities"]},
+ {n:"Pairing, cycle 1",w:"2025",t:"Biostats Core Pairing Program, first cycle",d:"Trained biostatisticians and researchers formed groups by research interest and worked toward a draft with weekly support.",p:["Networking and pairing session","Group formation by domain of interest","Draft due by late summer"]},
+ {n:"Pairing, cycle 2",w:"March–June 2026",t:"Biostats Core Pairing Program, second cycle",d:"A free, structured three-month collaboration that takes research groups from a refined question to an abstract or manuscript draft.",p:["Weekly office hours","Milestones: Table 1, preliminary models, writing plan, draft","Topics: cancer, mental health and social determinants, chronic conditions, health care access and aging"]},
+ {n:"R bootcamp",w:"2026",t:"R for All of Us bootcamp",d:"A two-day, hands-on bootcamp on R coding in the Researcher Workbench, with participant notebooks distributed through GitHub.",p:["Application-based selection","Notebooks for setup and each data domain","Reused in Coffee Series demonstrations"]},
+ {n:"Genomics",w:"Next",x:1,t:"Genomics support",d:"Adding genomics expertise to consultation, training, the Pairing Program, and the Coffee Series.",p:["Hail, PLINK, and GWAS templates","Cost planning for genomic jobs","Talks on completed genomic work"]}
+];
+const track=document.getElementById('track'),detail=document.getElementById('detail');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+track.innerHTML=stations.map((s,i)=>`<button class="stn${s.x?' next':''}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(s.n)}</b><small>${esc(s.w)}</small></span></button>`).join('');
+function show(i){
+  const s=stations[i];
+  track.querySelectorAll('.stn').forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+  detail.innerHTML=`<div><h3>${esc(s.t)}</h3><div class="when">${esc(s.w)}</div></div><div><p style="margin:0 0 8px">${esc(s.d)}</p><ul>${s.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+track.addEventListener('click',e=>{const b=e.target.closest('.stn');if(b)show(+b.dataset.i)});
+track.addEventListener('keydown',e=>{
+  const btns=[...track.querySelectorAll('.stn')],k=btns.indexOf(document.activeElement);
+  if(k<0)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();const n=btns[Math.min(k+1,btns.length-1)];n.focus();show(+n.dataset.i)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();const n=btns[Math.max(k-1,0)];n.focus();show(+n.dataset.i)}
+});
+show(2);
+
+const survey=[
+ ["Creating a workspace",37.1,86.3],["Creating a cohort",27.9,81.8],["Creating a concept set",24.2,79.6],
+ ["Finding other users' projects",17.7,79.6],["Finding help resources",14.5,77.3],["Sharing workspaces",20.9,59.1],
+ ["Knowing analysis costs",17.7,59.1],["Running a project start to finish",3.2,50.0],["Troubleshooting performance",9.7,43.2]
+].sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
+document.getElementById('chart').innerHTML=survey.map(([l,a,b])=>`<div class="row" title="${esc(l)}: ${a}% before, ${b}% after"><span>${esc(l)}</span><div class="bar"><div class="base"></div><div class="seg" style="left:${a}%;width:${b-a}%"></div><div class="pre" style="left:${a}%"></div><div class="post" style="left:${b}%"></div></div><span class="gain">+${Math.round(b-a)} pts</span></div>`).join('');
+
+const projects=[
+ {t:"Socioeconomic factors and time to diagnosis of early-onset colorectal cancer",d:"EHR symptom cohort with count regression, stratified by age at diagnosis.",g:["Cancer"],w:"MPH student"},
+ {t:"Discrimination and neighborhood disorder among women",d:"Survey outcomes by demographics, body mass index, and blood pressure, using analysis of variance and chi-square tests.",g:["Social determinants","Women's health","Cardiovascular"],w:"High school student and nurse mentor"},
+ {t:"Framingham vs. AHA PREVENT 10-year cardiovascular risk, by sex",d:"Comparing two risk calculators in EHR data; conference abstract and poster.",g:["Cardiovascular","Women's health"],w:"Medical students"},
+ {t:"Depression (PHQ-9) and anxiety (GAD-7) across cancer types",d:"Self-reported symptoms across cancer types, from survey and EHR data.",g:["Cancer","Mental health"],w:"IGNITE team"},
+ {t:"Incident polycystic ovary syndrome and later cancer risk",d:"EHR cohort with regression models.",g:["Cancer","Women's health"],w:"IGNITE team"},
+ {t:"Most prevalent health conditions among veterans",d:"Prevalence estimates from EHR and survey data.",g:["Veterans","Chronic conditions"],w:"IGNITE team"},
+ {t:"Social determinants of health profiles and health risk",d:"Latent class and latent profile analysis of survey responses.",g:["Social determinants"],w:"IGNITE team"},
+ {t:"A proxy grouping to complement race, ethnicity, and income",d:"Methods project built from survey responses.",g:["Social determinants","Methods"],w:"IGNITE team"},
+ {t:"Dating symptom onset from EHR symptom clusters",d:"An algorithm for estimating when symptoms began before a diagnosis.",g:["Methods","Cancer"],w:"IGNITE team"},
+ {t:"Socioeconomic status and distance to NCI-designated cancer centers",d:"Planned manuscript using area-level measures.",g:["Cancer","Social determinants"],w:"IGNITE team"},
+ {t:"Breast cancer therapies by socioeconomic factors",d:"Treatment engagement and metastasis among participants with breast cancer.",g:["Cancer","Women's health"],w:"Pairing Program group"},
+ {t:"Wearable activity and sleep data and prostate cancer",d:"Fitbit activity and sleep measures with demographic and EHR covariates.",g:["Cancer","Wearables"],w:"Pairing Program group"},
+ {t:"Asthma, social determinants, and health care use",d:"Survey and EHR measures of access and utilization.",g:["Chronic conditions","Social determinants"],w:"Pairing Program group"},
+ {t:"Health care access and obesity",d:"Survey-based access measures; abstract submitted.",g:["Chronic conditions","Social determinants"],w:"Pairing Program group"},
+ {t:"Global health ratings with PROMIS",d:"Scoring and cut points for the PROMIS Global Health scale.",g:["Mental health","Methods"],w:"Pairing Program group"}
+];
+const topics=["All",...[...new Set(projects.flatMap(p=>p.g))].sort()];
+let topic="All";
+const pf=document.getElementById('pfilters'),pc=document.getElementById('pcards');
+function drawProjects(){
+  pf.innerHTML=topics.map(t=>`<button data-t="${esc(t)}" aria-pressed="${t===topic}">${esc(t)}</button>`).join('');
+  const list=projects.filter(p=>topic==="All"||p.g.includes(topic));
+  pc.innerHTML=list.length?list.map(p=>`<article class="card"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><p style="font-size:14px">${esc(p.w)}</p><div class="tags">${p.g.map(x=>`<span>${esc(x)}</span>`).join('')}</div></article>`).join(''):'<p class="empty">No projects in this topic.</p>';
+}
+pf.addEventListener('click',e=>{const b=e.target.closest('button');if(b){topic=b.dataset.t;drawProjects()}});
+drawProjects();
+
+const team=["Cohn E","Jones SS","Jones S","Pourkey N"];
+const pubs=[
+ {a:"Cohn E, Anton-Culver H, Karlson EW, Zhou Y, Joffe H, Oh EJ, Fang J, Choi K, Federer J, McNally ST, Pourkey N, Ziogas A, Chiuzan C, Jones SS",t:"Leveraging the All of Us Research Program to advance women's health: addressing conditions that affect women differently, disproportionately, and uniquely.",j:"J Womens Health (Larchmt)",y:"2026;35(8):724-734",u:"https://doi.org/10.1177/15409996261434111"},
+ {a:"Ginex PK, Sandal S, Jones SS, Gerardi G",t:"Healthcare access and utilization in a national sample of cancer survivors with a history of military service.",j:"Oncol Nurs Forum",y:"2026;53(5):1-12",u:"https://doi.org/10.1188/26.ONF.e26535374"},
+ {a:"Novin, Jones SS, Chiuzan C, Zhang, Qasid, Pey-Jen, Coleman, Luis, Parikh, Cohn E",t:"The health effects of being unhoused and its association with congestive heart failure.",j:"Am J Prev Cardiol",y:"2025;22:100967"},
+ {a:"Wride AM, Chen GF, Fan R, Leasure AC, Jones SS, Levey DF, Damsky W, Cohen JM",t:"Bipolar disorder among individuals with atopic dermatitis: a case-control study in the All of Us Research Program.",j:"Clin Exp Dermatol",y:"2025;50(4):760-763"},
+ {a:"Cohn E, Kleiman FE, Muhammad S, Jones SS, Pourkey N, Bier L",t:"Returning value to the community through the All of Us Research Program Data Sandbox model.",j:"J Am Med Inform Assoc",y:"Published online July 30, 2024",u:"https://doi.org/10.1093/jamia/ocae174"}
+];
+const older=[
+ ["Gurung S, Jones SS, Mehta K, Budhwani H, MacDonell K, Belzer M, Naar S","Examining recruitment strategies in the enrollment cascade of youth living with HIV.","JMIR Form Res","2023;7:e40077"],
+ ["Cain D, Salsabilian B, Jones SS, Starks TJ","Substance use, sexual agreements, and sexual risk behaviors among adolescent sexual minority males (aged 13-17) in the United States.","J Adolesc Health","2023;73(4):746-752"],
+ ["Gurung S, Simpson KN, Grov C, Rendina HJ, Huang TTK, Budhwani H, Jones SS, Dark T, Naar S","Cardiovascular risk assessment among adolescents and youths living with HIV.","Interact J Med Res","2023;12:e41574"],
+ ["Skeen SJ, Jones SS, Cruse CM, Horvath KJ","Integrating natural language processing and interpretive thematic analyses to gain human-centered design insights on HIV mobile health.","JMIR Hum Factors","2022;9(3):e37350"],
+ ["Carneiro PB, Mirzayi C, Jones S, Rendina J, Grov C","Demographic, clinical guideline criteria, Medicaid expansion and state of residency: a multilevel analysis of PrEP use on a large US sample.","BMJ Open","2022;12(2):e055487"],
+ ["Dellucci TV, Jones SS, Adhemar C, Feldstein Ewing SW, Lovejoy TI, Starks TJ","Correlates of HIV testing across the lifespan among sexual minority men in the US who are not on PrEP.","J Behav Med","2022;45(6):975-982"],
+ ["Starks TJ, Skeen SJ, Jones SS, Millar BM, Gurung S, Ferraris C, Ventuneac A, Parsons JT, Sparks MA","The importance of domain-specific self-efficacy assessment for substance use and HIV care continuum outcomes.","AIDS Care","2022;34(5):670-678"],
+ ["Starks TJ, Skeen SJ, Jones SS, Gurung S, Millar BM, Ferraris C, Ventuneac A, Parsons JT, Sparks MA","Effectiveness of a combined motivational interviewing and cognitive behavioral intervention to reduce substance use and improve HIV-related immune functioning.","AIDS Behav","2022;26(4):1138-1152"],
+ ["John SA, Sizemore KM, Jimenez RH, Jones SS, Petroll AE, Rendina HJ","The use of HIV pre- and postexposure prophylaxis among a web-based sample of HIV-negative and unknown status cisgender and transgender sexual minority men.","JMIR Public Health Surveill","2022;8(12):e31237"],
+ ["Rendina HJ, Talan AJ, Tavella NF, Matos JL, Jimenez RH, Jones SS, Salfas B, Westmoreland D","Leveraging technology to blend large-scale epidemiologic surveillance with social and behavioral science methods.","Am J Epidemiol","2021;190(4):681-695"],
+ ["Schnarrs PW, Jones SS, Parsons JT, Baldwin A, Rosenberger JG, Lunn MR, Rendina HJ","Sexual subcultures and HIV prevention methods.","Arch Sex Behav","2021;50(4):1781-1792"],
+ ["Starks TJ, Jones SS, Kyre K, Robles G, Cain D, Jimenez R, Stephenson R, Sullivan PS","Testing the drug use and condomless anal sex link among sexual minority men.","Drug Alcohol Depend","2020;216:108318"],
+ ["Starks TJ, Jones SS, Sauermilch D, Benedict M, Adebayo T, Cain D, Simpson KN","Evaluating the impact of COVID-19: a cohort comparison study of drug use and risky sexual behavior among sexual minority men in the U.S.A.","Drug Alcohol Depend","2020;216:108260"],
+ ["Rendina HJ, Cienfuegos-Szalay J, Talan A, Jones SS, Jimenez RH","Growing acceptability of undetectable = untransmittable but widespread misunderstanding of transmission risk.","J Acquir Immune Defic Syndr","2020;83(3):215-222"],
+ ["Whitfield THF, Jones SS, Wachman M, Grov C, Parsons JT, Rendina HJ","The impact of pre-exposure prophylaxis (PrEP) use on sexual anxiety, satisfaction, and esteem among gay and bisexual men.","J Sex Res","2019;56(9):1128-1135"]
+].map(([a,t,j,y])=>({a,t,j,y}));
+const bold=a=>a.split(', ').map(n=>team.includes(n)?`<b>${esc(n)}</b>`:esc(n)).join(', ');
+const ital=t=>esc(t).replace(/All of Us/g,'<em>All of Us</em>');
+const hl=(html,q)=>q?html.replace(/>([^<]+)</g,(m,txt)=>'>'+txt.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')+'<'):html;
+const item=(p,q)=>hl(`<li><span>${bold(p.a)}. ${ital(p.t)} <span class="j">${esc(p.j)}</span>. ${esc(p.y)}.${p.u?` <a href="${esc(p.u)}">${esc(p.u.replace('https://doi.org/','doi:'))}</a>`:''}</span></li>`,q);
+const q=document.getElementById('q');
+function drawPubs(){
+  const s=q.value.trim(),m=p=>!s||(p.a+' '+p.t+' '+p.j+' '+p.y).toLowerCase().includes(s.toLowerCase());
+  const a=pubs.filter(m),b=older.filter(m);
+  document.getElementById('pubs').innerHTML=a.length?a.map(p=>item(p,s)).join(''):'<li class="empty" style="list-style:none">No matches in recent work.</li>';
+  document.getElementById('older').innerHTML=b.map(p=>item(p,s)).join('');
+  document.getElementById('pcount').textContent=s?`${a.length+b.length} matching`:`${pubs.length} recent, ${older.length} earlier`;
+  if(s&&b.length)document.querySelector('details').open=true;
+}
+q.addEventListener('input',drawPubs);
+drawPubs();
+}
+</script>
+</body></html>
